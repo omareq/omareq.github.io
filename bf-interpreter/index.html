@@ -340,9 +340,83 @@
                  loading="lazy"
                  alt="Graph showing that loop profiling adds 10% to runtime and full profiling adds 70% to runtime."
                  style="max-width:100%">
+
+            <h2> Optimization Methods</h2>
+            <p>
+                The following section discusses some of the optimizations methods
+                implemented within the bf interpreter.  Most of these are based
+                around using an intermediate representation to allow for the
+                reduction of instructions exectuted by the computer.
+            </p>
+			<h5>Run Length Encoding (RLE) - Instruction Contraction</h5>
+            <p>
+                BF code is often made up of long sequences of
+                <span class="plus"> + </span>,
+                <span class="minus"> - </span>,
+                <span class="lt"> < </span>,
+                <span class="gt"> > </span>.
+                In a simple implementation of an interpreter will output one
+                instruction for each symbol.  For common CPU architectures this
+                is massively ineeficient as serial repetition of operations like
+                this can be contracted into a single instruction.  For example
+                a series of <span class="plus"> + </span> instructions can be
+                replaced with an instruction to <b>ADD(X)</b> to the current cell rather
+                than 1.  This <b>ADD(X)</b> operation is the new intermediate representation
+                (IR) for the increment command.
+            </p>
+            <p>
+                A good example of the power of contraction is looking at the
+                profiling data for the minified ROT13 code when run with the input
+                "rot13".  A quick glance at the profiling information in the table
+                below shows that with just the contraction optimisation the interpreter
+                runs 6.5x faster with code execution completing in just 15% of
+                the time it took the unoptimised code to run.  A slightly more
+                indepth look shows that the speed gain of the cpu execution time
+                is paid for during the preprocessing stage when the interpreter
+                is computing the reduced instructions as per the contraction
+                optimisation.
+            </p>
+<table class="table table-striped">
+  <thead>
+    <tr>
+      <th scope="col"> ROT13 - Input "rot13" </th>
+      <th scope="col">Unoptimised</th>
+      <th scope="col">Optimised Contraction</th>
+      <th scope="col">% Change</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row">No. Of Instructions</th>
+      <td>1061</td>
+      <td>677</td>
+      <td>63% smaller</td>
+    </tr>
+    <tr>
+      <th scope="row">Pre Process Time</th>
+      <td>07.5ms - 5%</td>
+      <td>12.1ms - 58%</td>
+      <td>161% of unoptimised time</td>
+    </tr>
+    <tr>
+      <th scope="row">Execution Time</th>
+      <td>130ms  - 95%</td>
+      <td>09.0ms - 42%</td>
+      <td>6.92% of unoptimised time</td>
+    </tr>
+    <tr>
+      <th scope="row">Total Time</th>
+      <td>137.5ms</td>
+      <td>21.1ms </td>
+      <td>15.3% of unoptimised time </td>
+     </tr>
+  </tbody>
+</table>
+
           </div>
         </div>
      </section>
+
 
     <section class="container">
         <div class="row text-left">
